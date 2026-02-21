@@ -58,14 +58,13 @@ public data class PodcastEpisodeTrack(
     val track: Boolean? = null,
     @SerialName("track_number") val trackNumber: Int,
     override val type: String,
-    override val uri: PlayableUri,
-    override val linkedTrack: LinkedTrack? = null
-) : RelinkingAvailableResponse(), Playable {
+    override val uri: PlayableUri
+) : CoreObject(), Playable {
     val availableMarkets: List<Market> get() = availableMarketsString.map { Market.valueOf(it) }
 
     val externalIds: List<ExternalId> get() = externalIdsString.map { ExternalId(it.key, it.value) }
 
-    override fun getMembersThatNeedApiInstantiation(): List<NeedsApi?> = listOf(album) + artists + linkedTrack + this
+    override fun getMembersThatNeedApiInstantiation(): List<NeedsApi?> = listOf(album) + artists + this
 }
 
 /**

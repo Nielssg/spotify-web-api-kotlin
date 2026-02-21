@@ -29,39 +29,6 @@ import kotlinx.serialization.builtins.ListSerializer
  */
 public open class PlaylistApi(api: GenericSpotifyApi) : SpotifyEndpoint(api) {
     /**
-     * Get a list of the playlists owned or followed by a Spotify user. Lookups for non-existant users return an empty
-     * [PagingObject] (blame Spotify)
-     *
-     * **Note that** private playlists are only retrievable for the current user and require the [SpotifyScope.PlaylistReadPrivate] scope
-     * to have been authorized by the user. Note that this scope alone will not return a collaborative playlist, even
-     * though they are always private.
-     * Collaborative playlists are only retrievable for the current user and require the [SpotifyScope.PlaylistReadCollaborative]
-     * scope to have been authorized by the user.
-     *
-     * **[Api Reference](https://developer.spotify.com/documentation/web-api/reference/playlists/get-list-users-playlists/)**
-     *
-     * @param user The user’s Spotify user ID.
-     * @param limit The number of objects to return. Default: 50 (or api limit). Minimum: 1. Maximum: 50.
-     * @param offset The index of the first item to return. Default: 0. Use with limit to get the next set of items
-     *
-     * @return [PagingObject] of [SimplePlaylist]s **ONLY if** the user can be found. Otherwise, an empty paging object is returned.
-     * This does not have the detail of full [Playlist] objects.
-     *
-     * @throws BadRequestException if the user is not found (404)
-     *
-     */
-    public suspend fun getUserPlaylists(
-        user: String,
-        limit: Int? = api.spotifyApiOptions.defaultLimit,
-        offset: Int? = null
-    ): PagingObject<SimplePlaylist> = get(
-        endpointBuilder("/users/${UserUri(user).id.encodeUrl()}/playlists").with("limit", limit).with(
-            "offset",
-            offset
-        ).toString()
-    ).toNonNullablePagingObject(SimplePlaylist.serializer(), api = api, json = json)
-
-    /**
      * Get a playlist owned by a Spotify user.
      *
      * **Note that** both Public and Private playlists belonging to any user are retrievable on provision of a valid access token.
@@ -102,7 +69,7 @@ public open class PlaylistApi(api: GenericSpotifyApi) : SpotifyEndpoint(api) {
         offset: Int? = null,
         market: Market? = null
     ): PagingObject<PlaylistTrack> = get(
-        endpointBuilder("/playlists/${PlaylistUri(playlist).id.encodeUrl()}/tracks").with("limit", limit)
+        endpointBuilder("/playlists/${PlaylistUri(playlist).id.encodeUrl()}/items").with("limit", limit)
             .with("offset", offset).with("market", market?.getSpotifyId()).toString()
     )
         .toNonNullablePagingObject(PlaylistTrack.serializer(), null, api, json)

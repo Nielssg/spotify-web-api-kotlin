@@ -38,32 +38,4 @@ public class ClientEpisodeApi(api: GenericSpotifyApi) : EpisodeApi(api) {
             ).toObject(Episode.serializer(), api, json)
         }
     }
-
-    /**
-     * Get Spotify catalog information for multiple episodes based on their Spotify IDs. The [Market] associated with
-     * the user account will be used.
-     *
-     * **Invalid episode ids will result in a [BadRequestException]
-     *
-     * **Reading the user’s resume points on episode objects requires the [SpotifyScope.UserReadPlaybackPosition] scope**
-     *
-     * **[Api Reference](https://developer.spotify.com/documentation/web-api/reference/episodes/get-several-episodes/)**
-     *
-     * @param ids The id or uri for the episodes. Maximum **50**.
-     *
-     * @return List of possibly-null [Episode] objects.
-     * @throws BadRequestException If any invalid show id is provided
-     */
-    public suspend fun getEpisodes(vararg ids: String): List<Episode?> {
-        requireScopes(SpotifyScope.UserReadPlaybackPosition)
-        checkBulkRequesting(50, ids.size)
-
-        return bulkStatelessRequest(50, ids.toList()) { chunk ->
-            get(
-                endpointBuilder("/episodes")
-                    .with("ids", chunk.joinToString(",") { EpisodeUri(it).id.encodeUrl() })
-                    .toString()
-            ).toObject(EpisodeList.serializer(), api, json).episodes
-        }.flatten()
-    }
 }

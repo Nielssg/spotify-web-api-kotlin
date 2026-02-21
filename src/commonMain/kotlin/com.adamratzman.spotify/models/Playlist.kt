@@ -116,6 +116,7 @@ public data class PlaylistTrack(
  * @property snapshot The version identifier for the current playlist. Can be supplied in other requests to target
  */
 @Serializable
+// TODO("INTERNAL CHANGES MUST BE PROCESSED")
 public data class Playlist(
     @SerialName("external_urls") override val externalUrlsString: Map<String, String>,
     override val href: String,

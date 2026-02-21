@@ -39,15 +39,12 @@ public data class SimpleArtist(
 /**
  * Represents an Artist (distinct from a regular user) on Spotify
  *
- * @param followers Information about the followers of the artist.
  * @param genres A list of the genres the artist is associated with. For example: "Prog Rock" ,
  * "Post-Grunge". (If not yet classified, the array is empty.)
  * @param href A link to the Web API endpoint providing full details of the artist.
  * @param id The Spotify ID for the artist.
  * @param images Images of the artist in various sizes, widest first.
  * @param name The name of the artist
- * @param popularity The popularity of the artist. The value will be between 0 and 100, with 100 being the most
- * popular. The artist’s popularity is calculated from the popularity of all the artist’s tracks.
  * @param type The object type: "artist"
  */
 @Serializable
@@ -57,11 +54,9 @@ public data class Artist(
     override val id: String,
     override val uri: ArtistUri,
 
-    val followers: Followers,
     val genres: List<String>,
     val images: List<SpotifyImage>? = null,
     val name: String? = null,
-    val popularity: Double,
     val type: String
 ) : CoreObject() {
     override fun getMembersThatNeedApiInstantiation(): List<NeedsApi?> = listOf(this)

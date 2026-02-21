@@ -1129,6 +1129,7 @@ public class SpotifyUserAuthorization(
  * @param retryWhenRateLimited Set whether to block the current thread and wait until the API can retry the request
  * @param testTokenValidity After API creation, test whether the token is valid by performing a lightweight request
  * @param defaultLimit The default amount of objects to retrieve in one request
+ * @param defaultSearchLimit The default amount of objects to retrieve in one request for search, which is limited
  * @param json The Json serializer/deserializer instance
  * @param allowBulkRequests Allow splitting too-large requests into smaller, allowable api requests
  * @param requestTimeoutMillis The maximum time, in milliseconds, before terminating an http request
@@ -1150,6 +1151,7 @@ public data class SpotifyApiOptions(
     public var retryWhenRateLimited: Boolean = true,
     public var testTokenValidity: Boolean = false,
     public var defaultLimit: Int = 50,
+    public var defaultSearchLimit: Int = 10,
     public var allowBulkRequests: Boolean = true,
     public var requestTimeoutMillis: Long? = null,
     public var json: Json = nonstrictJson,

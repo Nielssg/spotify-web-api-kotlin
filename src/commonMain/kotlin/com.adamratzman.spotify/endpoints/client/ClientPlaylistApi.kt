@@ -39,14 +39,13 @@ import kotlinx.serialization.json.put
  */
 public class ClientPlaylistApi(api: GenericSpotifyApi) : PlaylistApi(api) {
     /**
-     * Create a playlist for a Spotify user. (The playlist will be empty until you add playables.)
+     * Create a playlist for the current Spotify user. (The playlist will be empty until you add playables.)
      *
-     * Creating a public playlist for a user requires authorization of the [SpotifyScope.PlaylistModifyPublic] scope;
+     * Creating a public playlist for the current user requires authorization of the [SpotifyScope.PlaylistModifyPublic] scope;
      * creating a private playlist requires the [SpotifyScope.PlaylistModifyPrivate] scope.
      *
-     * **[Api Reference](https://developer.spotify.com/documentation/web-api/reference/playlists/create-playlist/)**
+     * **[Api Reference](https://developer.spotify.com/documentation/web-api/reference/create-playlist/)**
      *
-     * @param user The user’s Spotify user ID.
      * @param name The name for the new playlist, for example "Your Coolest Playlist" . This name does not need to be
      * unique; a user may have several playlists with the same name.
      * @param description
@@ -63,7 +62,6 @@ public class ClientPlaylistApi(api: GenericSpotifyApi) : PlaylistApi(api) {
         description: String? = null,
         public: Boolean? = null,
         collaborative: Boolean? = null,
-        user: String? = null
     ): Playlist {
         if (public == null || public) {
             requireScopes(SpotifyScope.PlaylistModifyPublic)
@@ -79,7 +77,7 @@ public class ClientPlaylistApi(api: GenericSpotifyApi) : PlaylistApi(api) {
         if (collaborative != null) body += buildJsonObject { put("collaborative", collaborative) }
 
         return post(
-            endpointBuilder("/users/${UserUri(user ?: (api as SpotifyClientApi).getUserId()).id.encodeUrl()}/playlists").toString(),
+            endpointBuilder("/me/playlists").toString(),
             body.mapToJsonString()
         ).toObject(Playlist.serializer(), api, json)
     }
@@ -113,7 +111,7 @@ public class ClientPlaylistApi(api: GenericSpotifyApi) : PlaylistApi(api) {
      * Adding playables to the current user’s public playlists requires authorization of the [SpotifyScope.PlaylistModifyPublic] scope;
      * adding playables to the current user’s private playlist (including collaborative playlists) requires the [SpotifyScope.PlaylistModifyPrivate] scope.
      *
-     * **[Api Reference](https://developer.spotify.com/documentation/web-api/reference/playlists/add-tracks-to-playlist/)**
+     * **[Api Reference](https://developer.spotify.com/documentation/web-api/reference/add-items-to-playlist/)**
      *
      * @param playlist The id or uri for the playlist.
      * @param playables Playable uris. Max 100 without bulk requesting enabled
@@ -141,7 +139,7 @@ public class ClientPlaylistApi(api: GenericSpotifyApi) : PlaylistApi(api) {
             }
             if (position != null) body += buildJsonObject { put("position", position) }
             post(
-                endpointBuilder("/playlists/${PlaylistUri(playlist).id.encodeUrl()}/tracks").toString(),
+                endpointBuilder("/playlists/${PlaylistUri(playlist).id.encodeUrl()}/items").toString(),
                 body.mapToJsonString()
             )
         }
@@ -275,7 +273,7 @@ public class ClientPlaylistApi(api: GenericSpotifyApi) : PlaylistApi(api) {
         if (snapshotId != null) body += buildJsonObject { put("snapshot_id", snapshotId) }
 
         return put(
-            endpointBuilder("/playlists/${PlaylistUri(playlist).id.encodeUrl()}/tracks").toString(),
+            endpointBuilder("/playlists/${PlaylistUri(playlist).id.encodeUrl()}/items").toString(),
             body.mapToJsonString()
         ).toObject(PlaylistSnapshot.serializer(), api, json)
     }
@@ -305,7 +303,7 @@ public class ClientPlaylistApi(api: GenericSpotifyApi) : PlaylistApi(api) {
             )
         }
         put(
-            endpointBuilder("/playlists/${PlaylistUri(playlist).id.encodeUrl()}/tracks").toString(),
+            endpointBuilder("/playlists/${PlaylistUri(playlist).id.encodeUrl()}/items").toString(),
             body.mapToJsonString()
         )
     }
@@ -474,7 +472,7 @@ public class ClientPlaylistApi(api: GenericSpotifyApi) : PlaylistApi(api) {
             if (snapshotId != null) body += buildJsonObject { put("snapshot_id", snapshotId) }
             body += buildJsonObject {
                 put(
-                    "tracks",
+                    "items",
                     JsonArray(
                         chunk.map { (playable, positions) ->
                             val json = jsonMap()
@@ -495,7 +493,7 @@ public class ClientPlaylistApi(api: GenericSpotifyApi) : PlaylistApi(api) {
                 )
             }
             delete(
-                endpointBuilder("/playlists/${PlaylistUri(playlist).id}/tracks").toString(),
+                endpointBuilder("/playlists/${PlaylistUri(playlist).id}/items").toString(),
                 body = body.mapToJsonString()
             ).toObject(PlaylistSnapshot.serializer(), api, json)
         }.last()

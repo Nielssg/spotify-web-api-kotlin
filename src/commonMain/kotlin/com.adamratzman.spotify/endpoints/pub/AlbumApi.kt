@@ -42,27 +42,6 @@ public class AlbumApi(api: GenericSpotifyApi) : SpotifyEndpoint(api) {
     }
 
     /**
-     * Get Spotify catalog information for multiple albums identified by their Spotify IDs.
-     * **Albums not found are returned as null inside the ordered list**
-     *
-     * **[Api Reference](https://developer.spotify.com/documentation/web-api/reference/albums/get-several-albums/)**
-     *
-     * @param albums The ids or uris for the albums. Maximum **20**.
-     * @param market Provide this parameter if you want to apply [Track Relinking](https://github.com/adamint/spotify-web-api-kotlin#track-relinking)
-     *
-     * @return List of [Album] objects or null if the album could not be found, in the order requested
-     */
-    public suspend fun getAlbums(vararg albums: String, market: Market? = null): List<Album?> {
-        checkBulkRequesting(20, albums.size)
-        return bulkStatelessRequest(20, albums.toList()) { chunk ->
-            get(
-                endpointBuilder("/albums").with("ids", chunk.joinToString(",") { AlbumUri(it).id.encodeUrl() })
-                    .with("market", market?.getSpotifyId()).toString()
-            ).toObject(AlbumsResponse.serializer(), api, json).albums
-        }.flatten()
-    }
-
-    /**
      * Get Spotify catalog information about an album’s tracks. Optional parameters can be used to limit the number of tracks returned.
      *
      * **[Api Reference](https://developer.spotify.com/documentation/web-api/reference/albums/get-albums-tracks/)**

@@ -29,18 +29,20 @@ public open class FollowingApi(api: GenericSpotifyApi) : SpotifyEndpoint(api) {
      *
      * @throws [BadRequestException] if the playlist is not found OR any user in the list does not exist
      */
+    @Deprecated("Spotify does not support this anymore, migrate to ", replaceWith = ReplaceWith("ClientLibraryApi.libraryContains"))
     public suspend fun areFollowingPlaylist(
         playlist: String,
         vararg users: String
     ): List<Boolean> {
-        checkBulkRequesting(5, users.size)
+        TODO("Implement: somehow do something with this")
+        // checkBulkRequesting(5, users.size)
 
-        return bulkStatelessRequest(5, users.toList()) { chunk ->
-            get(
-                endpointBuilder("/playlists/${PlaylistUri(playlist).id.encodeUrl()}/followers/contains")
-                    .with("ids", chunk.joinToString(",") { UserUri(it).id.encodeUrl() }).toString()
-            ).toList(ListSerializer(Boolean.serializer()), api, json)
-        }.flatten()
+        // return bulkStatelessRequest(5, users.toList()) { chunk ->
+        //     get(
+        //         endpointBuilder("/playlists/${PlaylistUri(playlist).id.encodeUrl()}/followers/contains")
+        //             .with("ids", chunk.joinToString(",") { UserUri(it).id.encodeUrl() }).toString()
+        //     ).toList(ListSerializer(Boolean.serializer()), api, json)
+        // }.flatten()
     }
 
     /**

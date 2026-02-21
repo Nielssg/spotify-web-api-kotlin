@@ -25,6 +25,7 @@ import com.adamratzman.spotify.utils.getSpotifyId
 import kotlinx.serialization.builtins.MapSerializer
 import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.JsonObject
+import kotlin.math.min
 
 /**
  * Get Spotify catalog information about artists, albums, tracks or playlists that match a keyword string.
@@ -105,9 +106,9 @@ public open class SearchApi(api: GenericSpotifyApi) : SpotifyEndpoint(api) {
      * @param filters Optional list of [SearchFilter] to apply to this search.
      * @param searchTypes A list of item types to search across. Search results include hits from all the specified item types.
      * @param limit Maximum number of results to return.
-    Default: 20
+    Default: 5
     Minimum: 1
-    Maximum: 50
+    Maximum: 10
     Note: The limit is applied within each type, not on the total response.
     For example, if the limit value is 3 and the type is artist,album, the response contains 3 artists and 3 albums.
      * @param offset The index of the first result to return.
@@ -127,7 +128,7 @@ public open class SearchApi(api: GenericSpotifyApi) : SpotifyEndpoint(api) {
         query: String,
         vararg searchTypes: SearchType,
         filters: List<SearchFilter> = listOf(),
-        limit: Int? = api.spotifyApiOptions.defaultLimit,
+        limit: Int? = api.spotifyApiOptions.defaultSearchLimit,
         offset: Int? = null,
         market: Market? = null,
         includeExternal: Boolean? = null,
@@ -139,18 +140,36 @@ public open class SearchApi(api: GenericSpotifyApi) : SpotifyEndpoint(api) {
         }
 
         val jsonString =
-            get(build(query, market, limit, offset, filters, *searchTypes, includeExternal = includeExternal, language = language))
-        val map = json.decodeFromString(MapSerializer(String.serializer(), JsonObject.serializer()), jsonString)
+            get(
+                build(
+                    query,
+                    market,
+                    limit,
+                    offset,
+                    filters,
+                    *searchTypes,
+                    includeExternal = includeExternal,
+                    language = language
+                )
+            )
+        val map = json.decodeFromString(
+            MapSerializer(String.serializer(), JsonObject.serializer()),
+            jsonString
+        )
 
         return SpotifySearchResult(
-            map["albums"]?.toString()?.toNonNullablePagingObject(SimpleAlbum.serializer(), api = api, json = json),
-            map["artists"]?.toString()?.toNonNullablePagingObject(Artist.serializer(), api = api, json = json),
+            map["albums"]?.toString()
+                ?.toNonNullablePagingObject(SimpleAlbum.serializer(), api = api, json = json),
+            map["artists"]?.toString()
+                ?.toNonNullablePagingObject(Artist.serializer(), api = api, json = json),
             map["playlists"]?.toString()
                 ?.toNonNullablePagingObject(SimplePlaylist.serializer(), api = api, json = json),
-            map["tracks"]?.toString()?.toNonNullablePagingObject(Track.serializer(), api = api, json = json),
+            map["tracks"]?.toString()
+                ?.toNonNullablePagingObject(Track.serializer(), api = api, json = json),
             map["episodes"]?.toString()
                 ?.toNullablePagingObject(SimpleEpisode.serializer(), api = api, json = json),
-            map["shows"]?.toString()?.toNullablePagingObject(SimpleShow.serializer(), api = api, json = json)
+            map["shows"]?.toString()
+                ?.toNullablePagingObject(SimpleShow.serializer(), api = api, json = json)
         )
     }
 
@@ -162,7 +181,7 @@ public open class SearchApi(api: GenericSpotifyApi) : SpotifyEndpoint(api) {
      * @param query Search query keywords *without filters*.
      * @param filters Optional list of [SearchFilter] to apply to this search.
      * @param market Provide this parameter if you want to apply [Track Relinking](https://github.com/adamint/spotify-web-api-kotlin#track-relinking)
-     * @param limit The number of objects to return. Default: 50 (or api limit). Minimum: 1. Maximum: 50.
+     * @param limit The number of objects to return. Default: 5. Minimum: 1. Maximum: 10
      * @param offset The index of the first item to return. Default: 0. Use with limit to get the next set of items
      *
      * @see [SearchApi.search]
@@ -173,12 +192,13 @@ public open class SearchApi(api: GenericSpotifyApi) : SpotifyEndpoint(api) {
     public suspend fun searchPlaylist(
         query: String,
         filters: List<SearchFilter> = listOf(),
-        limit: Int? = api.spotifyApiOptions.defaultLimit,
+        limit: Int? = api.spotifyApiOptions.defaultSearchLimit,
         offset: Int? = null,
         market: Market? = null,
         language: Language? = null
-    ): PagingObject<SimplePlaylist> = get(build(query, market, limit, offset, filters, SearchType.Playlist, language = language))
-        .toNonNullablePagingObject(SimplePlaylist.serializer(), "playlists", api, json)
+    ): PagingObject<SimplePlaylist> =
+        get(build(query, market, limit, offset, filters, SearchType.Playlist, language = language))
+            .toNonNullablePagingObject(SimplePlaylist.serializer(), "playlists", api, json)
 
     /**
      * Get Spotify Catalog information about artists that match the keyword string. See [SearchApi.search] for more information
@@ -188,7 +208,7 @@ public open class SearchApi(api: GenericSpotifyApi) : SpotifyEndpoint(api) {
      * @param query Search query keywords *without filters*.
      * @param filters Optional list of [SearchFilter] to apply to this search.
      * @param market Provide this parameter if you want to apply [Track Relinking](https://github.com/adamint/spotify-web-api-kotlin#track-relinking)
-     * @param limit The number of objects to return. Default: 50 (or api limit). Minimum: 1. Maximum: 50.
+     * @param limit The number of objects to return. Default: 5. Minimum: 1. Maximum: 10
      * @param offset The index of the first item to return. Default: 0. Use with limit to get the next set of items
      *
      * @see [SearchApi.search]
@@ -200,12 +220,13 @@ public open class SearchApi(api: GenericSpotifyApi) : SpotifyEndpoint(api) {
     public suspend fun searchArtist(
         query: String,
         filters: List<SearchFilter> = listOf(),
-        limit: Int? = api.spotifyApiOptions.defaultLimit,
+        limit: Int? = api.spotifyApiOptions.defaultSearchLimit,
         offset: Int? = null,
         market: Market? = null,
         language: Language? = null
-    ): PagingObject<Artist> = get(build(query, market, limit, offset, filters, SearchType.Artist, language = language))
-        .toNonNullablePagingObject(Artist.serializer(), "artists", api, json)
+    ): PagingObject<Artist> =
+        get(build(query, market, limit, offset, filters, SearchType.Artist, language = language))
+            .toNonNullablePagingObject(Artist.serializer(), "artists", api, json)
 
     /**
      * Get Spotify Catalog information about albums that match the keyword string. See [SearchApi.search] for more information
@@ -215,7 +236,7 @@ public open class SearchApi(api: GenericSpotifyApi) : SpotifyEndpoint(api) {
      * @param query Search query keywords *without filters*.
      * @param filters Optional list of [SearchFilter] to apply to this search.
      * @param market Provide this parameter if you want to apply [Track Relinking](https://github.com/adamint/spotify-web-api-kotlin#track-relinking)
-     * @param limit The number of objects to return. Default: 50 (or api limit). Minimum: 1. Maximum: 50.
+     * @param limit The number of objects to return. Default: 5. Minimum: 1. Maximum: 10
      * @param offset The index of the first item to return. Default: 0. Use with limit to get the next set of items
      *
      * @see [SearchApi.search]
@@ -227,12 +248,13 @@ public open class SearchApi(api: GenericSpotifyApi) : SpotifyEndpoint(api) {
     public suspend fun searchAlbum(
         query: String,
         filters: List<SearchFilter> = listOf(),
-        limit: Int? = api.spotifyApiOptions.defaultLimit,
+        limit: Int? = api.spotifyApiOptions.defaultSearchLimit,
         offset: Int? = null,
         market: Market? = null,
         language: Language? = null
-    ): PagingObject<SimpleAlbum> = get(build(query, market, limit, offset, filters, SearchType.Album, language = language))
-        .toNonNullablePagingObject(SimpleAlbum.serializer(), "albums", api, json)
+    ): PagingObject<SimpleAlbum> =
+        get(build(query, market, limit, offset, filters, SearchType.Album, language = language))
+            .toNonNullablePagingObject(SimpleAlbum.serializer(), "albums", api, json)
 
     /**
      * Get Spotify Catalog information about tracks that match the keyword string. See [SearchApi.search] for more information
@@ -242,7 +264,7 @@ public open class SearchApi(api: GenericSpotifyApi) : SpotifyEndpoint(api) {
      * @param query Search query keywords *without filters*.
      * @param filters Optional list of [SearchFilter] to apply to this search.
      * @param market Provide this parameter if you want to apply [Track Relinking](https://github.com/adamint/spotify-web-api-kotlin#track-relinking)
-     * @param limit The number of objects to return. Default: 50 (or api limit). Minimum: 1. Maximum: 50.
+     * @param limit The number of objects to return. Default: 5. Minimum: 1. Maximum: 10
      * @param offset The index of the first item to return. Default: 0. Use with limit to get the next set of items
      *
      * @see [SearchApi.search]
@@ -254,12 +276,13 @@ public open class SearchApi(api: GenericSpotifyApi) : SpotifyEndpoint(api) {
     public suspend fun searchTrack(
         query: String,
         filters: List<SearchFilter> = listOf(),
-        limit: Int? = api.spotifyApiOptions.defaultLimit,
+        limit: Int? = api.spotifyApiOptions.defaultSearchLimit,
         offset: Int? = null,
         market: Market? = null,
         language: Language? = null
-    ): PagingObject<Track> = get(build(query, market, limit, offset, filters, SearchType.Track, language = language))
-        .toNonNullablePagingObject(Track.serializer(), "tracks", api, json)
+    ): PagingObject<Track> =
+        get(build(query, market, limit, offset, filters, SearchType.Track, language = language))
+            .toNonNullablePagingObject(Track.serializer(), "tracks", api, json)
 
     /**
      * Get Spotify Catalog information about shows that match the keyword string. See [SearchApi.search] for more information
@@ -269,7 +292,7 @@ public open class SearchApi(api: GenericSpotifyApi) : SpotifyEndpoint(api) {
      * @param query Search query keywords *without filters*.
      * @param filters Optional list of [SearchFilter] to apply to this search.
      * @param market Provide this parameter if you want to apply [Track Relinking](https://github.com/adamint/spotify-web-api-kotlin#track-relinking)
-     * @param limit The number of objects to return. Default: 50 (or api limit). Minimum: 1. Maximum: 50.
+     * @param limit The number of objects to return. Default: 5. Minimum: 1. Maximum: 10
      * @param offset The index of the first item to return. Default: 0. Use with limit to get the next set of items
      *
      * @see [SearchApi.search]
@@ -281,12 +304,13 @@ public open class SearchApi(api: GenericSpotifyApi) : SpotifyEndpoint(api) {
     public suspend fun searchShow(
         query: String,
         filters: List<SearchFilter> = listOf(),
-        limit: Int? = api.spotifyApiOptions.defaultLimit,
+        limit: Int? = api.spotifyApiOptions.defaultSearchLimit,
         offset: Int? = null,
         market: Market,
         language: Language? = null
-    ): PagingObject<SimpleShow> = get(build(query, market, limit, offset, filters, SearchType.Show, language = language))
-        .toNonNullablePagingObject(SimpleShow.serializer(), "shows", api, json)
+    ): PagingObject<SimpleShow> =
+        get(build(query, market, limit, offset, filters, SearchType.Show, language = language))
+            .toNonNullablePagingObject(SimpleShow.serializer(), "shows", api, json)
 
     /**
      * Get Spotify Catalog information about episodes that match the keyword string. See [SearchApi.search] for more information
@@ -296,7 +320,7 @@ public open class SearchApi(api: GenericSpotifyApi) : SpotifyEndpoint(api) {
      * @param query Search query keywords *without filters*.
      * @param filters Optional list of [SearchFilter] to apply to this search.
      * @param market Provide this parameter if you want to apply [Track Relinking](https://github.com/adamint/spotify-web-api-kotlin#track-relinking)
-     * @param limit The number of objects to return. Default: 50 (or api limit). Minimum: 1. Maximum: 50.
+     * @param limit The number of objects to return. Default: 5. Minimum: 1. Maximum: 10
      * @param offset The index of the first item to return. Default: 0. Use with limit to get the next set of items
      *
      * @see [SearchApi.search]
@@ -308,12 +332,13 @@ public open class SearchApi(api: GenericSpotifyApi) : SpotifyEndpoint(api) {
     public suspend fun searchEpisode(
         query: String,
         filters: List<SearchFilter> = listOf(),
-        limit: Int? = api.spotifyApiOptions.defaultLimit,
+        limit: Int? = api.spotifyApiOptions.defaultSearchLimit,
         offset: Int? = null,
         market: Market,
         language: Language? = null
-    ): PagingObject<SimpleEpisode> = get(build(query, market, limit, offset, filters, SearchType.Episode, language = language))
-        .toNonNullablePagingObject(SimpleEpisode.serializer(), "episodes", api, json)
+    ): PagingObject<SimpleEpisode> =
+        get(build(query, market, limit, offset, filters, SearchType.Episode, language = language))
+            .toNonNullablePagingObject(SimpleEpisode.serializer(), "episodes", api, json)
 
     /**
      * Get Spotify Catalog information about any searchable type that match the keyword string. See [SearchApi.search] for more information
@@ -323,7 +348,7 @@ public open class SearchApi(api: GenericSpotifyApi) : SpotifyEndpoint(api) {
      * @param query Search query keywords *without filters*.
      * @param filters Optional list of [SearchFilter] to apply to this search.
      * @param market Provide this parameter if you want to apply [Track Relinking](https://github.com/adamint/spotify-web-api-kotlin#track-relinking)
-     * @param limit The number of objects to return. Default: 50 (or api limit). Minimum: 1. Maximum: 50.
+     * @param limit The number of objects to return. Default: 5. Minimum: 1. Maximum: 10
      * @param offset The index of the first item to return. Default: 0. Use with limit to get the next set of items
      *
      * @see [SearchApi.search]
@@ -333,12 +358,20 @@ public open class SearchApi(api: GenericSpotifyApi) : SpotifyEndpoint(api) {
     public suspend fun searchAllTypes(
         query: String,
         filters: List<SearchFilter> = listOf(),
-        limit: Int? = api.spotifyApiOptions.defaultLimit,
+        limit: Int? = api.spotifyApiOptions.defaultSearchLimit,
         offset: Int? = null,
         market: Market,
         language: Language? = null
     ): SpotifySearchResult =
-        search(query, filters = filters, searchTypes = SearchType.entries.toTypedArray(), limit = limit, offset = offset, market = market, language = language)
+        search(
+            query,
+            filters = filters,
+            searchTypes = SearchType.entries.toTypedArray(),
+            limit = limit,
+            offset = offset,
+            market = market,
+            language = language
+        )
 
     protected fun build(
         query: String,
@@ -356,8 +389,14 @@ public open class SearchApi(api: GenericSpotifyApi) : SpotifyEndpoint(api) {
         return endpointBuilder("/search")
             .with("q", queryString.encodeUrl())
             .with("type", types.joinToString(",") { it.id })
-            .with("market", market?.getSpotifyId()).with("limit", limit).with("offset", offset)
+            .with("market", market?.getSpotifyId())
+            .with("limit", limit?.let { min(it, SPOTIFY_MAXIMUM_SEARCH_LIMIT) })
+            .with("offset", offset)
             .with("locale", language?.name)
             .with("include_external", if (includeExternal == true) "audio" else null).toString()
+    }
+
+    private companion object {
+        private const val SPOTIFY_MAXIMUM_SEARCH_LIMIT = 10
     }
 }

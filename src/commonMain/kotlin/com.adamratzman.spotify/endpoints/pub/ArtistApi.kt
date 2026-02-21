@@ -38,29 +38,6 @@ public class ArtistApi(api: GenericSpotifyApi) : SpotifyEndpoint(api) {
     }
 
     /**
-     * Get Spotify catalog information for several artists based on their Spotify IDs. **Artists not found are returned as null inside the ordered list**
-     *
-     * **[Api Reference](https://developer.spotify.com/documentation/web-api/reference/artists/get-several-artists/)**
-     *
-     * @param artists The ids or uris representing the artists. Maximum **50**.
-     *
-     * @return List of [Artist] objects or null if the artist could not be found, in the order requested.
-     * @throws BadRequestException if any of the [artists] are not found, *if using client api*
-     */
-    public suspend fun getArtists(vararg artists: String): List<Artist?> {
-        checkBulkRequesting(50, artists.size)
-
-        return bulkStatelessRequest(50, artists.toList()) { chunk ->
-            get(
-                endpointBuilder("/artists").with(
-                    "ids",
-                    chunk.joinToString(",") { ArtistUri(it).id.encodeUrl() }
-                ).toString()
-            ).toObject(ArtistList.serializer(), api, json).artists
-        }.flatten()
-    }
-
-    /**
      * Get Spotify catalog information about an artist’s albums.
      *
      * **[Api Reference](https://developer.spotify.com/documentation/web-api/reference/artists/get-artists-albums/)**
@@ -101,27 +78,6 @@ public class ArtistApi(api: GenericSpotifyApi) : SpotifyEndpoint(api) {
         AppearsOn("appears_on"),
         Compilation("compilation");
     }
-
-    /**
-     * Get Spotify catalog information about an artist’s top tracks **by country**.
-     *
-     * Contains only up to **10** tracks with *no* [CursorBasedPagingObject] to go between top track pages. Thus, only the top
-     * 10 are exposed
-     *
-     * **[Api Reference](https://developer.spotify.com/documentation/web-api/reference/artists/get-artists-top-tracks/)**
-     *
-     * @param artist The id or uri for the artist.
-     * @param market The country ([Market]) to search. Unlike endpoints with optional Track Relinking, the Market is **not** optional.
-     *
-     * @throws BadRequestException if tracks are not available in the specified [Market] or the [artist] is not found
-     * @return List of the top [Track]s of an artist in the given market
-     */
-    public suspend fun getArtistTopTracks(artist: String, market: Market = Market.US): List<Track> = get(
-        endpointBuilder("/artists/${ArtistUri(artist).id.encodeUrl()}/top-tracks").with(
-            "country",
-            market.getSpotifyId()
-        ).toString()
-    ).toInnerArray(ListSerializer(Track.serializer()), "tracks", json)
 
     /**
      * Get Spotify catalog information about artists similar to a given artist.

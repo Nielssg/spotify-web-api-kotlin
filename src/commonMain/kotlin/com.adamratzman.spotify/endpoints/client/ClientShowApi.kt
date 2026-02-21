@@ -44,32 +44,6 @@ public class ClientShowApi(api: GenericSpotifyApi) : ShowApi(api) {
     }
 
     /**
-     * Get Spotify catalog information for multiple shows based on their Spotify IDs. The [Market] associated with
-     * the user account will be used.
-     *
-     * **Invalid show ids will result in a [BadRequestException]
-     *
-     * **Reading the user’s resume points on episode objects requires the [SpotifyScope.UserReadPlaybackPosition] scope**
-     *
-     * **[Api Reference](https://developer.spotify.com/documentation/web-api/reference/shows/get-several-shows/)**
-     *
-     * @param ids The id or uri for the shows. Maximum **50**.
-     *
-     * @return List of possibly-null [SimpleShow] objects.
-     * @throws BadRequestException If any invalid show id is provided
-     */
-    public suspend fun getShows(vararg ids: String): List<SimpleShow?> {
-        checkBulkRequesting(50, ids.size)
-        return bulkStatelessRequest(50, ids.toList()) { chunk ->
-            get(
-                endpointBuilder("/shows")
-                    .with("ids", chunk.joinToString(",") { ShowUri(it).id.encodeUrl() })
-                    .toString()
-            ).toObject(ShowList.serializer(), api, json).shows
-        }.flatten()
-    }
-
-    /**
      * Get Spotify catalog information about an show’s episodes. The [Market] associated with
      * the user account will be used.
      *

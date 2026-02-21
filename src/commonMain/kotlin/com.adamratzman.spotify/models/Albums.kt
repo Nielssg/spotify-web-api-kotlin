@@ -26,15 +26,12 @@ import kotlinx.serialization.Serializable
  * metadata for the original track, and a restrictions object containing the reason why the track is not available:
  * "restrictions" : {"reason" : "market"}
  *
- * @property albumGroup Optional. The field is present when getting an artist’s albums. Possible values
- * @property availableMarkets The markets in which the album is available: ISO 3166-1 alpha-2 country codes. Note
  * @property releaseDate The date the album was first released, for example 1981. Depending on the precision,
  * @property albumType The type of the album: one of “album”, “single”, or “compilation”.
  */
 @Serializable
 public data class SimpleAlbum(
     @SerialName("album_type") private val albumTypeString: String,
-    @SerialName("available_markets") private val availableMarketsString: List<String> = listOf(),
     @SerialName("external_urls") override val externalUrlsString: Map<String, String>,
     override val href: String,
     override val id: String,
@@ -48,21 +45,13 @@ public data class SimpleAlbum(
     @SerialName("release_date") private val releaseDateString: String? = null,
     @SerialName("release_date_precision") val releaseDatePrecisionString: String? = null,
     @SerialName("total_tracks") val totalTracks: Int? = null,
-    @SerialName("album_group") private val albumGroupString: String? = null
 ) : CoreObject() {
-    val availableMarkets: List<Market> get() = availableMarketsString.map { Market.valueOf(it) }
-
     val albumType: AlbumResultType
         get() = albumTypeString.let { _ ->
             AlbumResultType.entries.first { it.id.equals(albumTypeString, true) }
         }
 
     val releaseDate: ReleaseDate? get() = releaseDateString?.let { getReleaseDate(releaseDateString) }
-
-    val albumGroup: AlbumResultType?
-        get() = albumGroupString?.let { _ ->
-            AlbumResultType.entries.find { it.id == albumGroupString }
-        }
 
     /**
      * Converts this [SimpleAlbum] into a full [Album] object with the given
@@ -110,11 +99,7 @@ public enum class AlbumResultType(public val id: String) {
  * @param href A link to the Web API endpoint providing full details of the album.
  * @param id The Spotify ID for the album.
  * @param images The cover art for the album in various sizes, widest first.
- * @param label The label for the album.
  * @param name The name of the album. In case of an album takedown, the value may be an empty string.
- * @param popularity The popularity of the album. The value will be between 0 and 100, with 100 being the most
- * popular. The popularity is calculated from the popularity of the album’s individual tracks.
- * it might be shown as 1981-12 or 1981-12-15.
  * @param releaseDatePrecision The precision with which release_date value is known: year , month , or day.
  * @param tracks The tracks of the album.
  * @param type The object type: “album”
@@ -125,15 +110,11 @@ public enum class AlbumResultType(public val id: String) {
  * restrictions object containing the reason why the track is not available: "restrictions" : {"reason" : "market"}
  *
  * @property releaseDate The date the album was first released, for example 1981. Depending on the precision,
- * @property externalIds Known external IDs for the album.
- * @property availableMarkets The markets in which the album is available:
  * @property albumType The type of the album: one of "album" , "single" , or "compilation".
  */
 @Serializable
 public data class Album(
     @SerialName("album_type") private val albumTypeString: String,
-    @SerialName("available_markets") private val availableMarketsString: List<String> = listOf(),
-    @SerialName("external_ids") private val externalIdsString: Map<String, String> = hashMapOf(),
     @SerialName("external_urls") override val externalUrlsString: Map<String, String> = mapOf(),
     override val href: String,
     override val id: String,
@@ -143,9 +124,7 @@ public data class Album(
     val copyrights: List<SpotifyCopyright>,
     val genres: List<String>,
     val images: List<SpotifyImage>? = null,
-    val label: String,
     val name: String,
-    val popularity: Double,
     @SerialName("release_date") private val releaseDateString: String,
     @SerialName("release_date_precision") val releaseDatePrecision: String,
     val tracks: PagingObject<SimpleTrack>,
@@ -153,10 +132,6 @@ public data class Album(
     @SerialName("total_tracks") val totalTracks: Int,
     val restrictions: Restrictions? = null
 ) : CoreObject() {
-    val availableMarkets: List<Market> get() = availableMarketsString.map { Market.valueOf(it) }
-
-    val externalIds: List<ExternalId> get() = externalIdsString.map { ExternalId(it.key, it.value) }
-
     val albumType: AlbumResultType get() = AlbumResultType.entries.first { it.id == albumTypeString }
 
     val releaseDate: ReleaseDate get() = getReleaseDate(releaseDateString)

@@ -42,26 +42,6 @@ public class TrackApi(api: GenericSpotifyApi) : SpotifyEndpoint(api) {
     }
 
     /**
-     * Get Spotify catalog information for multiple tracks based on their Spotify IDs.
-     *
-     * **[Api Reference](https://developer.spotify.com/documentation/web-api/reference/tracks/get-several-tracks/)**
-     *
-     * @param tracks The id or uri for the tracks. Maximum **50**.
-     * @param market Provide this parameter if you want to apply [Track Relinking](https://github.com/adamint/spotify-web-api-kotlin#track-relinking)
-     *
-     * @return List of possibly-null full [Track] objects.
-     */
-    public suspend fun getTracks(vararg tracks: String, market: Market? = null): List<Track?> {
-        checkBulkRequesting(50, tracks.size)
-        return bulkStatelessRequest(50, tracks.toList()) { chunk ->
-            get(
-                endpointBuilder("/tracks").with("ids", chunk.joinToString(",") { PlayableUri(it).id.encodeUrl() })
-                    .with("market", market?.getSpotifyId()).toString()
-            ).toObject(TrackList.serializer(), api, json).tracks
-        }.flatten()
-    }
-
-    /**
      * Get a detailed audio analysis for a single track identified by its unique Spotify ID.
      *
      * The Audio Analysis endpoint provides low-level audio analysis for all of the tracks in the Spotify catalog.

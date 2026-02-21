@@ -49,24 +49,6 @@ public abstract class CoreObject : Identifiable() {
 }
 
 /**
- *
- * Represents a response for which a relinked track could be available
- *
- * @property linkedTrack Part of the response when Track Relinking is applied and is only part of the response
- * if the track linking, in fact, exists. The requested track has been replaced with a different track. The track contains information about the originally requested track.
- */
-@Serializable
-public abstract class RelinkingAvailableResponse : CoreObject() {
-    @SerialName("linked_from")
-    public abstract val linkedTrack: LinkedTrack?
-
-    /**
-     * Check if this response has been relinked.
-     */
-    public fun isRelinked(): Boolean = linkedTrack != null
-}
-
-/**
  * Key/value pair mapping a name to an arbitrary url
  */
 @Serializable

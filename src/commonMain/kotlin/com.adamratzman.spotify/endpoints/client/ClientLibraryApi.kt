@@ -28,6 +28,18 @@ import kotlinx.serialization.builtins.serializer
  * **[Api Reference](https://developer.spotify.com/documentation/web-api/reference/library/)**
  */
 public class ClientLibraryApi(api: GenericSpotifyApi) : SpotifyEndpoint(api) {
+    public suspend fun deleteFromLibrary(vararg ids: String) {
+        TODO("Implement: [ADDED] Remove from Library (DELETE /me/library) – Remove a list of Spotify URIs from the user's library.")
+    }
+
+    public suspend fun saveToLibrary(vararg ids: String) {
+        TODO("Implement: [ADDED] Save to Library (PUT /me/library) – Save a list of Spotify URIs to the user's library.")
+    }
+
+    public suspend fun libraryContains(vararg ids: String) {
+        TODO("Implement: [ADDED] Check User's Saved Items (GET /me/library/contains) – Check if one or more items are already saved in the current user's library.")
+    }
+
     /**
      * Get a list of the songs saved in the current Spotify user’s ‘Your Music’ library.
      *
@@ -161,6 +173,7 @@ public class ClientLibraryApi(api: GenericSpotifyApi) : SpotifyEndpoint(api) {
      * @throws BadRequestException if any of the provided ids is invalid
      */
     public suspend fun contains(type: LibraryType, vararg ids: String): List<Boolean> {
+        TODO("Perhaps I can use this as contains?")
         requireScopes(SpotifyScope.UserLibraryRead)
 
         if (ids.size > 50 && !api.spotifyApiOptions.allowBulkRequests) {

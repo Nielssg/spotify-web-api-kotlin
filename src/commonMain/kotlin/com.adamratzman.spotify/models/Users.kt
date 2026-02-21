@@ -9,24 +9,19 @@ import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.descriptors.SerialDescriptor
 import kotlinx.serialization.descriptors.buildClassSerialDescriptor
 import kotlinx.serialization.descriptors.element
-import kotlinx.serialization.encoding.*
+import kotlinx.serialization.encoding.CompositeDecoder
+import kotlinx.serialization.encoding.Decoder
+import kotlinx.serialization.encoding.Encoder
+import kotlinx.serialization.encoding.decodeStructure
+import kotlinx.serialization.encoding.encodeStructure
 
 /**
  * Private information about a Spotify user. Each field may require a specific scope.
  *
- * @param country The country of the user, as set in the user’s account profile. An ISO 3166-1 alpha-2
- * country code. This field is only available when the current user has granted access to the [SpotifyScope.UserReadPrivate] scope.
  * @param displayName The name displayed on the user’s profile. null if not available.
- * @param email The user’s email address, as entered by the user when creating their account. Important! This email
- * address is unverified; there is no proof that it actually belongs to the user. This field is only
- * available when the current user has granted access to the [SpotifyScope.UserReadEmail] scope.
- * @param followers Information about the followers of the user.
  * @param href A link to the Web API endpoint for this user.
  * @param id The Spotify user ID for the user
  * @param images The user’s profile image.
- * @param product The user’s Spotify subscription level: “premium”, “free”, etc.
- * (The subscription level “open” can be considered the same as “free”.) This field is only available when the
- * current user has granted access to the [SpotifyScope.UserReadPrivate] scope.
  * @param type The object type: “user”
  */
 @Serializable
@@ -36,13 +31,8 @@ public data class SpotifyUserInformation(
     override val id: String,
     override val uri: UserUri,
 
-    val country: String? = null,
     @SerialName("display_name") val displayName: String? = null,
-    val email: String? = null,
-    val followers: Followers,
     val images: List<SpotifyImage>? = null,
-    val product: String? = null,
-    @SerialName("explicit_content") val explicitContentSettings: ExplicitContentSettings? = null,
     val type: String
 ) : CoreObject() {
     override fun getMembersThatNeedApiInstantiation(): List<NeedsApi?> = listOf(this)

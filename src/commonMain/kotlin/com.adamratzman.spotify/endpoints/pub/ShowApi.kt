@@ -49,33 +49,6 @@ public open class ShowApi(api: GenericSpotifyApi) : SpotifyEndpoint(api) {
     }
 
     /**
-     * Get Spotify catalog information for multiple shows based on their Spotify IDs.
-     *
-     * **Invalid show ids will result in a [BadRequestException]
-     *
-     * **Reading the user’s resume points on episode objects requires the [SpotifyScope.UserReadPlaybackPosition] scope**
-     *
-     * **[Api Reference](https://developer.spotify.com/documentation/web-api/reference/shows/get-several-shows/)**
-     *
-     * @param ids The id or uri for the shows. Maximum **50**.
-     * @param market If a country code is specified, only shows and episodes that are available in that market will be returned.
-     * If a valid user access token is specified in the request header, the country associated with the user account will take priority over this parameter.
-     * Note: If neither market or user country are provided, the content is considered unavailable for the client.
-     * Users can view the country that is associated with their account in the account settings. Required for [SpotifyAppApi], but **you may use [Market.FROM_TOKEN] to get the user market**
-     *
-     * @return List of possibly-null [SimpleShow] objects, if the show was not found or invalid ids were provided.
-     */
-    public suspend fun getShows(vararg ids: String, market: Market): List<SimpleShow?> {
-        checkBulkRequesting(50, ids.size)
-        return bulkStatelessRequest(50, ids.toList()) { chunk ->
-            get(
-                endpointBuilder("/shows").with("ids", chunk.joinToString(",") { ShowUri(it).id.encodeUrl() })
-                    .with("market", market.getSpotifyId()).toString()
-            ).toObject(ShowList.serializer(), api, json).shows
-        }.flatten()
-    }
-
-    /**
      * Get Spotify catalog information about an show’s episodes.
      *
      * **Reading the user’s resume points on episode objects requires the [SpotifyScope.UserReadPlaybackPosition] scope**
